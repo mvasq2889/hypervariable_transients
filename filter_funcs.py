@@ -1,14 +1,11 @@
 from antares_client import search
 import numpy as np
-import matplotlib.pyplot as plt
 from astropy.time import Time
 import pandas as pd
 import math
 import time
 import warnings
 import itertools
-import pdb
-from astropy.io import fits
 
 #LSST
 #quality check
@@ -195,7 +192,7 @@ def query_by_chunk(ra_min, ra_max, dec_min, dec_max, mjd_start=Time.now().mjd-1,
 
 
 #gets info for ToO target generation, one oid at a time
-def get_target_info(locus, oid):
+def get_too_info(locus, oid):
     target = pd.DataFrame(columns = ['too_id','fiber_type','catalogid','sdss_id','gaia_dr3_source_id',
                                      'twomass_pts_key','sky_brightness_mode','ra','dec','pmra','pmdec',
                                      'epoch','parallax','lambda_eff','u_mag','g_mag','r_mag','i_mag','z_mag',
@@ -234,9 +231,46 @@ def get_target_info(locus, oid):
     target.loc[0,'dec'] = locus.dec
     target.loc[0, 'added_on'] = Time.now().to_value('iso', subfmt='date')
     target.loc[0, 'can_offset'] = True
-    target.loc[0, 'n_exposures'] = 3
+    target.loc[0, 'n_exposures'] = 4
     target.loc[0, 'priority'] = 5
     target.loc[0, 'active'] = True
     target.loc[0, 'observed'] = False
     
     return target
+
+def get_trigger_info(locus, oid):
+    target = pd.DataFrame(columns = ['sel_objid', 'ra', 'dec', 'pmra', 'pmdec', 'parallax', 'epoch', 'search_radius',
+                                     'merit', 'n_exposures', 'dark_only', 'opt_brightness', 'ir_brightness',
+                                     'fiber_type', 'observe_from', 'observe_until'])
+    
+    if 'gaia_dr4_gaia_source' in locus.catalog_objects:
+            target.loc[0, 'pmra'] = locus.catalog_objects['gaia_dr4_gaia_source'][0]['pmra']
+            target.loc[0, 'pmdec'] = locus.catalog_objects['gaia_dr4_gaia_source'][0]['pmdec']
+            target.loc[0, 'parallax'] = locus.catalog_objects['gaia_dr4_gaia_source'][0]['parallax']
+            target.loc[0, 'epoch'] = locus.catalog_objects['gaia_dr4_gaia_source'][0]['ref_epoch']
+    if oid['band'] == 'ztf_i' or oid['band'] == 'lsst_i':
+        if oid['m_sci'] >= 16:
+            target.loc[0, 'ir_brightness'] = 'F'
+        elif oid['m_sci'] >= 13:
+            target.loc[0, 'ir_brightness'] = 'I'
+        else:
+            target.loc[0, 'ir_brightness'] = 'B'
+    
+    target.loc[0, 'sel_objid'] = locus.locus_id
+    target.loc[0, 'ra'] = locus.ra
+    target.loc[0, 'dec'] = locus.dec
+    target.loc[0, 'search_radius'] = 2
+    target.loc[0, 'merit'] = 0.5 #setting them all equal for now, may update in the future
+    target.loc[0, 'n_exposures'] = 4
+    target.loc[0, 'dark_only'] = True
+    target.loc[0, 'fiber_type'] = 'BOSS'
+    target.loc[0, 'observe_from'] = Time.now().mjd
+    target.loc[0, 'observe_until'] = Time.now().mjd + 14 #2 weeks after triggering observation from LSST/ZTF ???
+
+    band = oid['band']
+    target.loc[0, 'sel_mag_{band}'] = oid['m_sci']
+    target.loc[0, 'sel_mag_err_{band}'] = oid['m_sci_err']
+    target.loc[0, 'sel_mag__mjd_{band}'] = oid['mjd']
+    
+    
+
