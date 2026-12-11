@@ -256,7 +256,7 @@ def get_trigger_info(locus, oid):
         else:
             target.loc[0, 'ir_brightness'] = 'B'
     
-    target.loc[0, 'sel_objid'] = locus.locus_id
+    target.loc[0, 'sel_objid'] = locus.locus_id #antares id
     target.loc[0, 'ra'] = locus.ra
     target.loc[0, 'dec'] = locus.dec
     target.loc[0, 'search_radius'] = 2
@@ -266,11 +266,10 @@ def get_trigger_info(locus, oid):
     target.loc[0, 'fiber_type'] = 'BOSS'
     target.loc[0, 'observe_from'] = Time.now().mjd
     target.loc[0, 'observe_until'] = Time.now().mjd + 14 #2 weeks after triggering observation from LSST/ZTF ???
-
     band = oid['band']
     target.loc[0, 'sel_mag_{band}'] = oid['m_sci']
     target.loc[0, 'sel_mag_err_{band}'] = oid['m_sci_err']
     target.loc[0, 'sel_mag__mjd_{band}'] = oid['mjd']
-    
+    return target
     
 
