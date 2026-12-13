@@ -55,15 +55,18 @@ metadata = {'selector': 'trig_antares_highvar',
             'time_datafile': end_query,
             'chpc_username': 'u6071886',
             'mode': 'singular',
-            'datafile': '${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/{mjd}/trig_antares_highvar_{mjd}_targets.csv'
+            'datafile': f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/{mjd}/trig_antares_highvar_{mjd}_targets.csv'
             'query_stats': {'total': count, 'quality_cut': count_q, 'highvar_cut': len(trigger_targets)}
             }
 
+
 if isinstance(trigger_targets, int) == 0:
     pickle.dump(trigger_targets,
-                open(f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/{mjd)}/trig_antares_highvar_{mjd}_targets.csv', 'wb'))
+                open(f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/trig_antares_highvar_{mjd}_targets.pkl', 'wb'))
     yaml.dump(metadata,
-              open(f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/{mjd)}/trig_antares_highvar_{mjd}_meta.yaml', 'w'),
+              open(f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/trig_antares_highvar_{mjd}_meta.yaml', 'w'),
               default_flow_style=False)
 
+if isinstance(too_target, int) == 0:
+    too_target.to_csv(f'/uufs/chpc.utah.edu/common/home/sdss50/sdsswork/mos/too/targets/trig_antares_highvar_{mjd}_targets.csv')
 
