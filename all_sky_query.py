@@ -61,8 +61,7 @@ metadata = {'selector': 'trig_antares_highvar',
 
 
 if isinstance(trigger_targets, int) == 0:
-    pickle.dump(trigger_targets,
-                open(f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/trig_antares_highvar_{mjd}_targets.pkl', 'wb'))
+    trigger_targets.to_csv(f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/trig_antares_highvar_{mjd}_targets.csv')
     yaml.dump(metadata,
               open(f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/trig_antares_highvar_{mjd}_meta.yaml', 'w'),
               default_flow_style=False)
