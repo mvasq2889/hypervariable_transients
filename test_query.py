@@ -24,7 +24,6 @@ for ra, dec in list(itertools.product(ra_s, dec_s)):
     loci = query_by_chunk(RA_MIN, RA_MAX, DEC_MIN, DEC_MAX)
 ##                          mjd_start = start, mjd_end=start+1)
     if isinstance(loci, list):
-        print(f'({RA_MIN} - {RA_MAX}, {DEC_MIN} - {DEC_MAX}) : {len(loci)}')
         count += len(loci)
         for locus in loci:
             oid_here = pd.DataFrame(oid_get_info(locus.alerts), index = [-1])
