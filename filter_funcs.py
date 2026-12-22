@@ -152,7 +152,7 @@ def catalog_check(locus):
 #goes by 10x10 deg^2 chunks, retries until it happens
 def query_by_chunk(ra_min, ra_max, dec_min, dec_max, mjd_start=Time.now().mjd-1, mjd_end=Time.now().mjd, 
                    faint_lim=21, min_ndet=3, max_results=10000,
-                   retries=3, wait=180):
+                   retries=3, wait=30):
     # set the query to fetch loci with alerts matching search criteria
     query = {
         "query": {
@@ -186,9 +186,7 @@ def query_by_chunk(ra_min, ra_max, dec_min, dec_max, mjd_start=Time.now().mjd-1,
                 print(f'  Chunk {mjd_start}–{mjd_end} failed (attempt {attempt+1}/{retries}): {e}.')
                 time.sleep(15)
             else:
-                time.sleep(wait)
-                # pdb.set_trace()
-                attempt = 0
+                return "antares connection fail"
 
 
 #gets info for ToO target generation, one oid at a time
@@ -255,6 +253,13 @@ def get_trigger_info(locus, oid):
             target.loc[0, 'ir_brightness'] = 'I'
         else:
             target.loc[0, 'ir_brightness'] = 'B'
+    elif oid['band'] == 'ztf_g' or oid['band'] == 'lsst_g':
+        if oid['m_sci'] >= 16:
+            target.loc[0, 'opt_brightness'] = 'F'
+        elif oid['m_sci'] >= 13:
+            target.loc[0, 'opt_brightness'] = 'I'
+        else:
+            target.loc[0, 'opt_brightness'] = 'B'
     
     target.loc[0, 'sel_objid'] = locus.locus_id #antares id
     target.loc[0, 'ra'] = locus.ra
@@ -267,9 +272,9 @@ def get_trigger_info(locus, oid):
     target.loc[0, 'observe_from'] = Time.now().mjd
     target.loc[0, 'observe_until'] = Time.now().mjd + 14 #2 weeks after triggering observation from LSST/ZTF ???
     band = oid['band']
-    target.loc[0, 'sel_mag_{band}'] = oid['m_sci']
-    target.loc[0, 'sel_mag_err_{band}'] = oid['m_sci_err']
-    target.loc[0, 'sel_mag__mjd_{band}'] = oid['mjd']
+    target.loc[0, 'sel_mag_'+band] = oid['m_sci']
+    target.loc[0, 'sel_mag_err_'+band] = oid['m_sci_err']
+    target.loc[0, 'sel_mag__mjd_'+band] = oid['mjd']
     return target
     
 
