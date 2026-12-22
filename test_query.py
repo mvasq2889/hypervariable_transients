@@ -14,7 +14,7 @@ dec_s = np.arange(-90, 90, 10)
 count = 0
 start = 61380.5
 start_query = Time.now().mjd
-
+broken = False
 for ra, dec in list(itertools.product(ra_s, dec_s)):
     RA_MIN = float(ra)
     RA_MAX = float(RA_MIN + 10)
@@ -49,6 +49,7 @@ for ra, dec in list(itertools.product(ra_s, dec_s)):
                     oid_sample = pd.concat([oid_sample, oid_here]).reset_index(drop=True)
 
     if isinstance(loci, str):
+        broken = [True, ra, dec]
         break
 mjd = int(start_query)
 end_query = Time.now().mjd
@@ -62,6 +63,8 @@ metadata = {'selector': 'trig_antares_highvar',
             'datafile': f'${DUE_ROOT}/selectors/u6064534/trig_antares_highvar/{mjd}/trig_antares_highvar_{mjd}_targets.csv',
             'query_stats': {'total': count, 'quality_cut': len(oid_sample), 'highvar_cut': len(trigger_targets)}
             }
+if broken[0] == True:
+    metadata['broken_query'] = f'query ended at {broken[1]} - {broken[2]}'
     
 cwd = os.getcwd()
 oid_sample.to_csv(f'{cwd}/test_data/oid_sample_{mjd}.csv')
